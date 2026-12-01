@@ -9,12 +9,12 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import step27_paderborn_bearing_cv as cv
-from paderborn_final_physics_cache import FAMILIES, KEYS
+import run_bearing_cv as cv
+from build_physics_features import FAMILIES, KEYS
 
 ROOT=Path(__file__).resolve().parent.parent
-OUT=ROOT/'results/paderborn_final_audit'
-BASE=ROOT/'results/paderborn_domain_generalization/protocol.json'
+OUT=ROOT/'results/audit'
+BASE=ROOT/'results/audit/source_inner_protocol.json'
 METHODS=['base76','periodicity','phase_coherence','cyclostationary','cross_sensor','all_new']
 
 
@@ -29,7 +29,7 @@ def columns(method, oldcols, newcols):
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     protocol={'source_protocol':str(BASE.relative_to(ROOT)),
-              'methods':METHODS,'model':'unchanged step27 Net, source-only CE, 70 epochs, seed 0',
+              'methods':METHODS,'model':'unchanged bearing CV network, source-only CE, 70 epochs, seed 0',
               'selection':'all 20 inner source-bearing folds, no outer target-test labels',
               'gate':'At least +0.02 BA, nonnegative mean worst-bearing delta, and positive BA on at least 4/5 outer source-validation groups; only then formal 5x3 ClusterAlign',
               'feature_groups':FAMILIES,

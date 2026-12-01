@@ -1,4 +1,4 @@
-# Paderborn — Does a fault classifier transfer to another bearing?
+# Paderborn — Cross-bearing fault diagnosis
 
 [繁體中文](README.md)
 
@@ -22,6 +22,10 @@ flowchart LR
 - **ClusterAlign:** source class centers initialize target pseudo-labels, followed by center updates. Adaptation combines supervised source loss, target pseudo-labels, and same-class center alignment. Alignment is disabled when pseudo-label groups are too imbalanced or too small. Target Test labels do not enter training.
 - **Evaluation:** the same five outer folds run with three seeds. Metrics are averaged over held-out runs, not represented as 15 independent bearing cohorts.
 
+The 76 features include time-domain RMS, peak, kurtosis and crest factor, envelope-spectrum BPFO/BPFI order energy, and peak prominence near characteristic frequencies. For example, $\mathrm{RMS}(x)=\sqrt{N^{-1}\sum_i x_i^2}$ and $\mathrm{crest}(x)=\max_i|x_i|/\mathrm{RMS}(x)$. Order energy sums spectral energy around a characteristic-frequency harmonic and divides it by total analyzed-band energy; orders are measured relative to shaft speed. `prepare_paderborn_features.py` defines the full feature set.
+
+ClusterAlign assigns target pseudo-labels from cosine similarity between target embeddings and source class centers, then updates centers for at most 10 iterations. Adaptation minimizes $L=L_{\mathrm{source\ CE}}+r(0.3L_{\mathrm{pseudo\ CE}}+0.1L_{\mathrm{center}})$, with $r$ ramped over the first 40% of adaptation epochs. Center loss averages same-class source–target squared distances. If a pseudo-label class has fewer than six samples or one class exceeds 75%, alignment is disabled and only source supervision remains. The teacher uses a 0.99/0.01 EMA update.
+
 ## Results
 
 | Method | Accuracy | Balanced accuracy | Mean worst-bearing accuracy |
@@ -32,6 +36,8 @@ flowchart LR
 | New physical features + ClusterAlign | 80.61% | 79.09% | 20.44% |
 
 The first three rows come from the [five-fold summary](results/bearing_cv/summary.csv); the new-feature result is in the [outer audit](results/audit/physics_formal_summary.csv) under the same held-out bearings and seeds. The new features raised source-only inner balanced accuracy from 71.84% to 73.89% across 20 inner splits, qualifying for an outer test. Outer accuracy then fell by 4.00 percentage points versus the selected model, so the feature change was rejected.
+
+“Mean worst-bearing accuracy” takes the lowest per-bearing window accuracy within each fold and seed, then averages those 15 minima. It is not the single worst result across all 29 bearings. Source speed also matters: training the MLP on 1500 rpm alone yields 40.72% accuracy, or 45.50% with ClusterAlign. Including source 900 rpm raises these to 79.06% and 84.61%, respectively. The full gain cannot be attributed to ClusterAlign.
 
 ![Balanced accuracy by fold](docs/img/paderborn_fold_balanced_accuracy.png)
 
@@ -45,12 +51,17 @@ Obtain the MAT files from the [Paderborn University Bearing DataCenter](https://
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/step13b_prepare_paderborn_v2.py
-python scripts/step27_paderborn_bearing_cv.py
+python scripts/prepare_paderborn_features.py
+python scripts/run_bearing_cv.py
+python -m unittest discover -s tests
 ```
 
-Preparation writes `data/processed/paderborn_features_v2.csv`; the model reads it and defaults to `results/paderborn_step27_bearing_cv/`. The published [fold manifest](results/bearing_cv/manifest.json), [window predictions](results/bearing_cv/predictions.csv), and summaries support an audit. The `paderborn_final_physics_*.py` scripts require raw MAT and waveform caches; those outputs, early experiment batches, and model weights are excluded.
+Preparation writes `data/processed/paderborn_features_v2.csv`; the model reads it and defaults to `results/bearing_cv_new/`, leaving published outputs intact. The published [fold manifest](results/bearing_cv/manifest.json), [window predictions](results/bearing_cv/predictions.csv), and summaries support an audit. To rerun the physical-feature audit, run `prepare_waveform_cache.py`, `build_physics_features.py`, `screen_physics_features.py`, `evaluate_physics_features.py`, then `compare_feature_sets.py`. This needs raw MAT and waveform caches and writes to `results/audit/`; use a separate checkout. Early experiment batches and model weights are excluded. Saved local environment metadata lists Python 3.12.9, PyTorch 2.11.0+cu128, NumPy 2.5.5, pandas 3.1.1, and scikit-learn 1.9.1; `requirements.txt` is not a lockfile.
 
 ## Limits and source
 
 Worst-bearing performance is far below the mean. There are only six healthy bearings, so grouped results are sensitive to individual devices. The new periodic features use downsampled 16 kHz signals and do not constitute a full 64 kHz high-frequency analysis. This is exploratory grouped cross-validation on public data inspected during development, not an external blind test or production deployment. The [data provider](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter) requires attribution and licenses the data under CC BY-NC 4.0; raw signals are not redistributed here.
+
+## Related projects and license
+
+[Cross-Machine](https://github.com/Jerry-ws/Cross-Machine) evaluates unseen machines; [Cross-Lighting](https://github.com/Jerry-ws/Cross-Lighting) evaluates changed lighting. Original code is released under the [MIT License](LICENSE). Paderborn data remains under CC BY-NC 4.0; MIT does not cover the raw signals.

@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 ROOT=Path(__file__).resolve().parent.parent
-OUT=ROOT/'results/paderborn_final_audit'
-OLD=ROOT/'results/paderborn_step27_bearing_cv'
+OUT=ROOT/'results/audit'
+OLD=ROOT/'results/bearing_cv'
 HARD=['K002','KA03','KI05']
 
 def main():

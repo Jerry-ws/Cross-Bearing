@@ -1,6 +1,6 @@
-"""Step 27: Paderborn bearing-disjoint 5-fold cross-validation.
+"""Paderborn bearing-disjoint 5-fold cross-validation.
 
-Purpose: validate Step 26's multispeed+ClusterAlign on DIFFERENT physical bearings.
+Purpose: evaluate multispeed training and ClusterAlign on different physical bearings.
 - In each fold, source bearings and target bearings are disjoint.
 - Source training uses old bearings at 1500 rpm (single) or 1500+900 rpm (multi).
 - Target adaptation uses 900 rpm recordings 1..10 WITHOUT TARGET LABELS.
@@ -11,10 +11,10 @@ Purpose: validate Step 26's multispeed+ClusterAlign on DIFFERENT physical bearin
   repeated bearing-held-out EXPLORATORY CV, not untouched external validation.
 
 Install: pip install numpy pandas scikit-learn torch
-Run:    python scripts\\step27_paderborn_bearing_cv.py
-Quick:  python scripts\\step27_paderborn_bearing_cv.py --quick
-Resume: python scripts\\step27_paderborn_bearing_cv.py --resume
-All feature groups: python scripts\\step27_paderborn_bearing_cv.py --groups all physics_time physics_envelope no_envo_3_50_7_00
+Run:    python scripts/run_bearing_cv.py
+Quick:  python scripts/run_bearing_cv.py --quick
+Resume: python scripts/run_bearing_cv.py --resume
+All feature groups: python scripts/run_bearing_cv.py --groups all physics_time physics_envelope no_envo_3_50_7_00
 """
 from __future__ import annotations
 import argparse, copy, json, random, hashlib, time
@@ -30,7 +30,7 @@ from torch.nn import functional as F
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CSV = ROOT / 'data/processed/paderborn_features_v2.csv'
-DEFAULT_OUT = ROOT / 'results/paderborn_step27_bearing_cv'
+DEFAULT_OUT = ROOT / 'results/bearing_cv_new'
 SPEED_1500, SPEED_900 = 'N15_M07_F10', 'N09_M07_F10'
 CLASSES = ['healthy', 'inner', 'outer']
 META = {'bearing','fault','origin','condition','rpm','torque_nm','force_n','measurement','window'}
@@ -262,7 +262,7 @@ def main():
     rows=pd.read_csv(output).to_dict('records') if args.resume and output.exists() else []
     preds=pd.read_csv(bearing_file).to_dict('records') if args.resume and bearing_file.exists() else []
     done={(int(r['fold']),r['features'],r['method'],int(r['seed'])) for r in rows}
-    print(f'=== Step 27 Bearing-disjoint CV | device={DEVICE} | folds={len(fold_indices)} | groups={feature_groups} ===',flush=True)
+    print(f'=== Bearing-disjoint CV | device={DEVICE} | folds={len(fold_indices)} | groups={feature_groups} ===',flush=True)
     print('Every bearing is evaluated once across 5 folds; Target Adapt labels NEVER used in training.',flush=True)
 
     def store(fold,group,method,seed,assump,y,pred,te,log=None):

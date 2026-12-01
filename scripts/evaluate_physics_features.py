@@ -9,11 +9,11 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-import step27_paderborn_bearing_cv as cv
-from paderborn_final_physics_cache import FAMILIES, KEYS
+import run_bearing_cv as cv
+from build_physics_features import FAMILIES, KEYS
 
 ROOT=Path(__file__).resolve().parent.parent
-OUT=ROOT/'results/paderborn_final_audit'
+OUT=ROOT/'results/audit'
 
 
 def main():
@@ -25,7 +25,7 @@ def main():
         return
     selected=str(eligible.iloc[0].method)
     assert selected=='cyclostationary',selected
-    base_protocol=json.loads((ROOT/'results/paderborn_domain_generalization/protocol.json').read_text())
+    base_protocol=json.loads((OUT/'source_inner_protocol.json').read_text())
     protocol={'selection':selected,'selection_source':'physics_screen_summary.csv, all 20 source-only inner folds',
               'selection_rule':'Highest source-inner BA among gate-passing methods; exact gate in physics_screen_protocol.json',
               'outer_folds':base_protocol['outer_folds'],'seeds':[0,1,2],

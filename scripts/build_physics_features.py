@@ -14,9 +14,9 @@ from scipy.io import loadmat
 from scipy.signal import butter, coherence, csd, hilbert, resample_poly, sosfiltfilt
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "results/paderborn_final_audit"
+OUT = ROOT / "results/audit"
 RAW = ROOT / "data/raw/Paderborn"
-WAVES = ROOT / "results/paderborn_waveform_fusion"
+WAVES = ROOT / "results/waveform_cache"
 FS = 16000
 KEYS = ["bearing", "condition", "measurement", "window"]
 FAMILIES = {

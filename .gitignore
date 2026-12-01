@@ -6,3 +6,17 @@ __pycache__/
 *.pth
 *.npz
 results/*_new/
+results/waveform_cache/
+.env
+.env.*
+!.env.example
+.claude/
+.codex/
+.vscode/
+.idea/
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
+*.log
