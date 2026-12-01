@@ -1,0 +1,61 @@
+{
+  "selection": "cyclostationary",
+  "selection_source": "physics_screen_summary.csv, all 20 source-only inner folds",
+  "selection_rule": "Highest source-inner BA among gate-passing methods; exact gate in physics_screen_protocol.json",
+  "outer_folds": [
+    [
+      "K001",
+      "K003",
+      "KA03",
+      "KA05",
+      "KA07",
+      "KI01",
+      "KI05",
+      "KI08"
+    ],
+    [
+      "K002",
+      "KA01",
+      "KA04",
+      "KA08",
+      "KI18",
+      "KI21"
+    ],
+    [
+      "K006",
+      "KA09",
+      "KA16",
+      "KI07",
+      "KI14"
+    ],
+    [
+      "K004",
+      "KA15",
+      "KA30",
+      "KI03",
+      "KI17"
+    ],
+    [
+      "K005",
+      "KA06",
+      "KA22",
+      "KI04",
+      "KI16"
+    ]
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "source_epochs": 70,
+  "adapt_epochs": 35,
+  "source_conditions": [
+    "N15_M07_F10",
+    "N09_M07_F10"
+  ],
+  "target_adapt": "900 rpm recordings 1..10, labels never passed to learner",
+  "target_test": "900 rpm recordings 11..20, evaluation only",
+  "output": "physics_formal_scores.csv and physics_formal_predictions.csv",
+  "original_champion_unchanged": true
+}

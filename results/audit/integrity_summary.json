@@ -1,0 +1,29 @@
+{
+  "official_metadata_source": "https://mb.uni-paderborn.de/fileadmin-mb/kat/PDF/Veroeffentlichungen/20160703_PHME16_CM_bearing.pdf",
+  "raw_files_checked": 240,
+  "hard_bearings": [
+    "K002",
+    "KA03",
+    "KI05"
+  ],
+  "hard_bearing_classes": {
+    "K002": "healthy",
+    "KA03": "outer",
+    "KI05": "inner"
+  },
+  "raw_duplicate_sha256_count": 0,
+  "vibration_length_min": 255996,
+  "vibration_length_max": 291847,
+  "rms_min": 0.13688600826201136,
+  "rms_max": 0.38398132663311124,
+  "zero_fraction_max": 0.01787109375,
+  "extreme_plateau_fraction_max": 1.1718704223811625e-05,
+  "sampled_unique_fraction_min": 0.06379585326953748,
+  "usable_bearings": 29,
+  "feature_count": 76,
+  "outer_folds": 5,
+  "window_note": "Three non-overlapping 65536-sample windows per 4-second file, as coded in step13b.",
+  "sampling_rate_hz": 64000,
+  "scaler_note": "Static source inspection plus new source-only fit assertions; audit does not prove every historical script.",
+  "known_excluded_file": "KA08/N15_M01_F10_KA08_2.mat; malformed MAT, outside the two-condition formal protocol"
+}

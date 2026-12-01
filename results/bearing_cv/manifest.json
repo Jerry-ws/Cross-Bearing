@@ -1,0 +1,77 @@
+{
+  "fingerprint": "31aaf9b90c8df8aba8293340b77256b469a48e557fdbfe3ae7edaaeea309baa3",
+  "config": {
+    "file": "data/processed/paderborn_features_v2.csv",
+    "sha256": "bfcca3863aa27eb71c2c7c84027369adc4b9e037c41847add777af1d86806e38",
+    "folds": [
+      [
+        "K001",
+        "K003",
+        "KA03",
+        "KA05",
+        "KA07",
+        "KI01",
+        "KI05",
+        "KI08"
+      ],
+      [
+        "K002",
+        "KA01",
+        "KA04",
+        "KA08",
+        "KI18",
+        "KI21"
+      ],
+      [
+        "K006",
+        "KA09",
+        "KA16",
+        "KI07",
+        "KI14"
+      ],
+      [
+        "K004",
+        "KA15",
+        "KA30",
+        "KI03",
+        "KI17"
+      ],
+      [
+        "K005",
+        "KA06",
+        "KA22",
+        "KI04",
+        "KI16"
+      ]
+    ],
+    "groups": [
+      "physics_envelope",
+      "all"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "epochs": 70,
+    "adapt_epochs": 35,
+    "classes": [
+      "healthy",
+      "inner",
+      "outer"
+    ],
+    "speeds": [
+      "N15_M07_F10",
+      "N09_M07_F10"
+    ],
+    "recording_split": "adapt <=10; test >10",
+    "cluster_config": {
+      "kmeans_iter": 10,
+      "lam_pl": 0.3,
+      "lam_align": 0.1,
+      "max_share": 0.75,
+      "min_per_class": 6
+    },
+    "note": "Target labels only for stratifying/evaluation; 900rpm adapt labels never used for training"
+  }
+}

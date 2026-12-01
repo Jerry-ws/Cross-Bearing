@@ -1,0 +1,38 @@
+{
+  "old_accuracy": 0.8460925925925925,
+  "new_accuracy": 0.8060925925925926,
+  "old_bacc": 0.8272839506172839,
+  "new_bacc": 0.790864197530864,
+  "old_worst": 0.34444444444444444,
+  "new_worst": 0.20444444444444443,
+  "paired_accuracy_delta": -0.039999999999999994,
+  "paired_bacc_delta": -0.036419753086419746,
+  "paired_worst_delta": -0.14,
+  "hard_bearings": [
+    {
+      "bearing": "K002",
+      "class_index": 0,
+      "n_windows": 90,
+      "old_accuracy": 0.0,
+      "new_accuracy": 0.011111111111111112,
+      "delta": 0.011111111111111112
+    },
+    {
+      "bearing": "KA03",
+      "class_index": 2,
+      "n_windows": 90,
+      "old_accuracy": 0.011111111111111112,
+      "new_accuracy": 0.011111111111111112,
+      "delta": 0.0
+    },
+    {
+      "bearing": "KI05",
+      "class_index": 1,
+      "n_windows": 90,
+      "old_accuracy": 0.0,
+      "new_accuracy": 0.0,
+      "delta": 0.0
+    }
+  ],
+  "new_winner": false
+}
