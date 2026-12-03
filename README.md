@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-振動和電流特徵會受軸承個體影響。同一顆軸承切出的幾百個窗口就算全猜對，也不能證明模型認得一顆沒見過的軸承。本案將**實體軸承**當作切分單位，在 900 rpm 的新軸承上辨識健康、內環損傷與外環損傷。
+振動特徵會受軸承個體影響。同一顆軸承切出的幾百個窗口就算全猜對，也不能證明模型認得一顆沒見過的軸承。本案將**實體軸承**當作切分單位，在 900 rpm 的新軸承上辨識健康、內環損傷與外環損傷。
 
 76 個訊號特徵配上 MLP 與無標籤 ClusterAlign，五折 × 三 seeds 的窗口層級 accuracy 為 84.61%、balanced accuracy 為 82.73%。但三顆軸承幾乎全錯；這個限制和平均分數一樣重要。
 
@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart LR
-    A[振動與電流 MAT] --> B[76 個訊號特徵]
+    A[64 kHz 振動 MAT] --> B[76 個振動特徵]
     B --> C[來源軸承 MLP]
     D[目標軸承訊號紀錄 1–10<br/>無標籤] --> E[ClusterAlign]
     C --> E
@@ -22,7 +22,7 @@ flowchart LR
 - **ClusterAlign：**先用來源類別中心替目標窗口給偽標籤，再迭代更新群中心。微調時結合來源監督、目標偽標籤與同類中心對齊；若偽標籤群過度偏斜或某類樣本太少，就關閉該輪對齊。沒有把目標 Test 標籤交給模型。
 - **評估：**同一組五折跑三個 seeds。分數先按每次外層測試計算再平均；不把窗口數誤寫成獨立軸承數。
 
-76 個特徵包括時域統計（RMS、峰值、峭度、crest factor）、包絡頻譜的 BPFO/BPFI 階次能量，以及特徵頻率附近的峰值與邊帶。例：$\mathrm{RMS}(x)=\sqrt{N^{-1}\sum_i x_i^2}$、$\mathrm{crest}(x)=\max_i|x_i|/\mathrm{RMS}(x)$。包絡階次能量把 BPFO 或 BPFI 的第 $k$ 諧波附近頻譜能量，除以所分析頻帶的總能量；頻率改以軸轉頻的倍數表示。完整欄位由 `prepare_paderborn_features.py` 產生。
+正式模型的 76 個特徵只取自振動通道，包括時域統計（RMS、峰值、峭度、crest factor）、包絡頻譜的 BPFO/BPFI 階次能量，以及特徵頻率附近的峰值與邊帶。例：$\mathrm{RMS}(x)=\sqrt{N^{-1}\sum_i x_i^2}$、$\mathrm{crest}(x)=\max_i|x_i|/\mathrm{RMS}(x)$。包絡階次能量把 BPFO 或 BPFI 的第 $k$ 諧波附近頻譜能量，除以所分析頻帶的總能量；頻率改以軸轉頻的倍數表示。完整欄位由 `prepare_paderborn_features.py` 產生。後續實驗另試過電流與振動的跨感測器特徵，但未通過來源軸承內層驗證門檻，因此沒有進入正式外層評估。
 
 ClusterAlign 先以來源類別中心 $c_k$ 和目標嵌入 $h_t$ 的 cosine 相似度指定偽標籤 $\tilde y_t=\arg\max_k\langle h_t,c_k\rangle$，再更新中心，最多 10 輪。微調損失為 $L=L_{\mathrm{source\ CE}}+r(0.3L_{\mathrm{pseudo\ CE}}+0.1L_{\mathrm{center}})$，其中 $r$ 在前 40% 適應 epochs 漸增；$L_{\mathrm{center}}$ 是有足夠樣本的各類來源與目標中心平方距離平均。偽標籤有類別不足 6 筆、或單類超過 75% 時，只用來源監督項。教師模型以 0.99/0.01 的 EMA 更新。
 
@@ -40,6 +40,18 @@ ClusterAlign 先以來源類別中心 $c_k$ 和目標嵌入 $h_t$ 的 cosine 相
 「平均最差軸承 accuracy」的計法：每個 fold/seed 先對各目標軸承計算窗口準確率，取該次的最小值，再平均 5 折 × 3 seeds 的 15 個最小值。它不是把 29 顆軸承合併後只取一顆最差者。
 
 同一份[正式五折成績](results/bearing_cv/summary.csv)也顯示來源轉速的重要性：只用 1500 rpm 訓練的 MLP 為 40.72% accuracy，加 ClusterAlign 為 45.50%；加入來源 900 rpm 後，分別為 79.06% 與 84.61%。這是來源資料條件的比較，不應把 84.61% 全歸功於 ClusterAlign。
+
+### 以軸承為單位看決策
+
+下表從公開的[逐窗預測](results/bearing_cv/predictions.csv)另算：每個 seed 對每顆軸承的 30 個 Test 窗口取多數類別。這是方便檢查誤報、漏報的事後彙整，**不是**原本的窗口層級成績，也不是經過產線校準的警報規則。
+
+| Seed | 判對軸承 | 健康判成故障 | 故障判成健康 |
+|---|---:|---:|---:|
+| 0 | 24/29 | 1/6 | 1/23 |
+| 1 | 25/29 | 1/6 | 1/23 |
+| 2 | 24/29 | 1/6 | 1/23 |
+
+三次的健康誤報都是 K002，故障漏報都是 KI05。三個 seeds 重複使用同一批 29 顆軸承，不代表新增了 87 顆獨立測試軸承；六顆健康軸承也不足以推估產線每小時誤報率。
 
 ![各折 balanced accuracy](docs/img/paderborn_fold_balanced_accuracy.png)
 
@@ -62,7 +74,9 @@ python -m unittest discover -s tests
 
 ## 限制與資料來源
 
-最差軸承的表現遠低於平均。健康類只有六顆，分組結果對實體個體很敏感。新週期特徵基於降採樣後的 16 kHz 訊號，不能代表完整 64 kHz 高頻分析。這是公開資料上反覆檢視後的分組交叉驗證，並非新軸承的外部盲測或產線部署。[資料提供者](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter)要求引用來源，資料採 CC BY-NC 4.0；此 repo 不重新散布原始訊號。
+最差軸承的表現遠低於平均。健康類只有六顆，分組結果對實體個體很敏感。ClusterAlign 在評估前先使用新軸承於 900 rpm 的 1–10 號無標籤紀錄；現場若無法先收集這批資料，不能直接套用本結果。新週期特徵基於降採樣後的 16 kHz 訊號，不能代表完整 64 kHz 高頻分析。這是公開資料上反覆檢視後的分組交叉驗證，並非新軸承的外部盲測或產線部署。
+
+資料來自 Paderborn University 的 Bearing DataCenter。使用時應引用 Lessmeier, C.; Kimotho, J. K.; Zimmer, D.; Sextro, W., *Condition Monitoring of Bearing Damage in Electromechanical Drive Systems Using Motor Current Signals: A Benchmark Data Set for Data-Driven Classification*, European Conference of the PHM Society, 2016，並註明 Chair of Design and Drive Technology (KAt), Paderborn University 及[資料頁](https://mb.uni-paderborn.de/en/kat/research/bearing-datacenter)。資料採 CC BY-NC 4.0；商業使用須聯絡作者。本 repo 不重新散布原始訊號。
 
 ## 相關專案與授權
 
